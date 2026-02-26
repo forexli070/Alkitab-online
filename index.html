@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kristus dalam Alkitab - Koleksi Ayat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Lora:italic,wght@400;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .serif {
+            font-family: 'Lora', serif;
+        }
+
+        .verse-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .verse-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Header / Hero Section -->
+    <header class="gradient-bg text-white py-16 px-6 text-center">
+        <h1 class="text-4xl md:text-6xl font-bold mb-4 serif">Terang Dunia</h1>
+        <p class="text-xl opacity-90 max-w-2xl mx-auto">"Akulah jalan dan kebenaran dan hidup. Tidak ada seorang pun yang datang kepada Bapa, kalau tidak melalui Aku."</p>
+        <div class="mt-8 flex justify-center gap-4">
+            <button onclick="scrollToVerses()" class="bg-white text-slate-900 px-6 py-3 rounded-full font-semibold hover:bg-slate-100 transition">Mulai Membaca</button>
+            <button onclick="openAdmin()" class="bg-blue-600 text-white px-6 py-3 rounded-full font-semibold hover:bg-blue-700 transition">
+                <i class="fas fa-plus mr-2"></i> Tambah Ayat
+            </button>
+        </div>
+    </header>
+
+    <!-- Navigation & Filter -->
+    <nav class="sticky top-0 bg-white shadow-md z-50 py-4 px-6">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-2">
+                <span class="font-bold text-xl text-blue-800">ALKITAB ONLINE</span>
+            </div>
+            
+            <div class="flex flex-wrap justify-center gap-2">
+                <button onclick="filterVerses('semua')" class="filter-btn active bg-blue-100 text-blue-700 px-4 py-2 rounded-lg text-sm font-medium">Semua</button>
+                <button onclick="filterVerses('PL')" class="filter-btn bg-slate-100 text-slate-600 px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-200">Perjanjian Lama</button>
+                <button onclick="filterVerses('PB')" class="filter-btn bg-slate-100 text-slate-600 px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-200">Perjanjian Baru</button>
+            </div>
+
+            <div class="relative w-full md:w-64">
+                <input type="text" id="searchInput" onkeyup="searchVerse()" placeholder="Cari ayat atau kitab..." class="w-full pl-10 pr-4 py-2 border rounded-full focus:ring-2 focus:ring-blue-500 outline-none">
+                <i class="fas fa-search absolute left-4 top-3 text-slate-400"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="verseContainer" class="max-w-6xl mx-auto p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Ayat akan muncul di sini via JavaScript -->
+    </main>
+
+    <!-- Modal Panel Kontrol (Post Ayat) -->
+    <div id="adminModal" class="modal flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
+                <h3 class="text-xl font-semibold">Panel Kontrol Posting</h3>
+                <button onclick="closeAdmin()" class="text-2xl">&times;</button>
+            </div>
+            <form id="postForm" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-bold mb-1">Kategori</label>
+                    <select id="inputKategori" class="w-full border p-2 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        <option value="PB">Perjanjian Baru</option>
+                        <option value="PL">Perjanjian Lama</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-1">Referansi (Contoh: Yohanes 3:16)</label>
+                    <input type="text" id="inputReferansi" required class="w-full border p-2 rounded-lg" placeholder="Masukkan kitab & pasal">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-1">Isi Ayat</label>
+                    <textarea id="inputIsi" required rows="4" class="w-full border p-2 rounded-lg" placeholder="Tuliskan isi firman Tuhan..."></textarea>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition">Posting Sekarang</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-green-600 text-white px-6 py-3 rounded-full shadow-lg opacity-0 transition-opacity pointer-events-none z-[2000]">
+        Berhasil memposting ayat baru!
+    </div>
+
+    <footer class="bg-slate-900 text-slate-400 py-12 px-6 mt-12 text-center">
+        <p>&copy; 2024 Kristus Dalam Alkitab. Semua Kemuliaan Bagi Tuhan.</p>
+    </footer>
+
+    <script>
+        // Data Awal (Simulasi Ratusan Ayat - Saya sertakan 10 contoh representatif)
+        let verses = [
+            { id: 1, kategori: 'PB', ref: 'Yohanes 3:16', isi: 'Karena begitu besar kasih Allah akan dunia ini, sehingga Ia telah mengaruniakan Anak-Nya yang tunggal, supaya setiap orang yang percaya kepada-Nya tidak binasa, melainkan beroleh hidup yang kekal.' },
+            { id: 2, kategori: 'PB', ref: 'Yohanes 14:6', isi: 'Kata Yesus kepadanya: Akulah jalan dan kebenaran dan hidup. Tidak ada seorang pun yang datang kepada Bapa, kalau tidak melalui Aku.' },
+            { id: 3, kategori: 'PL', ref: 'Yesaya 9:5', isi: 'Sebab seorang anak telah lahir untuk kita, seorang putera telah diberikan untuk kita; lambang pemerintahan ada di atas bahunya, dan namanya disebutkan orang: Penasihat Ajaib, Allah yang Perkasa, Bapa yang Kekal, Raja Damai.' },
+            { id: 4, kategori: 'PL', ref: 'Yesaya 53:5', isi: 'Tetapi dia tertikam oleh karena pemberontakan kita, dia diremukkan oleh karena kejahatan kita; ganjaran yang mendatangkan keselamatan bagi kita ditimpakan kepadanya, dan oleh sembilan-sembilannya kita menjadi sembuh.' },
+            { id: 5, kategori: 'PB', ref: 'Filipi 4:13', isi: 'Segala perkara dapat kutanggung di dalam Dia yang memberi kekuatan kepadaku.' },
+            { id: 6, kategori: 'PB', ref: 'Roma 5:8', isi: 'Akan tetapi Allah menunjukkan kasih-Nya kepada kita, oleh karena Kristus telah mati untuk kita, ketika kita masih berdosa.' },
+            { id: 7, kategori: 'PL', ref: 'Mazmur 23:1', isi: 'TUHAN adalah gembalaku, takkan kekurangan aku.' },
+            { id: 8, kategori: 'PB', ref: 'Matius 11:28', isi: 'Marilah kepada-Ku, semua yang letih lesu dan berbeban berat, Aku akan memberi kelegaan kepadamu.' },
+            { id: 9, kategori: 'PB', ref: 'Wahyu 22:13', isi: 'Akulah Alfa dan Omega, Yang Pertama dan Yang Terkemudian, Yang Awal dan Yang Akhir.' },
+            { id: 10, kategori: 'PL', ref: 'Kejadian 1:1', isi: 'Pada mulanya Allah menciptakan langit dan bumi.' }
+        ];
+
+        // Inisialisasi: Mengambil data dari localStorage jika ada
+        if (localStorage.getItem('userVerses')) {
+            const stored = JSON.parse(localStorage.getItem('userVerses'));
+            verses = [...verses, ...stored];
+        }
+
+        const container = document.getElementById('verseContainer');
+
+        function displayVerses(data) {
+            container.innerHTML = '';
+            data.forEach(v => {
+                const card = document.createElement('div');
+                card.className = 'verse-card bg-white p-6 rounded-2xl border border-slate-100 flex flex-col justify-between';
+                card.innerHTML = `
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold ${v.kategori === 'PB' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700'} mb-4">
+                            ${v.kategori === 'PB' ? 'Perjanjian Baru' : 'Perjanjian Lama'}
+                        </span>
+                        <p class="serif text-lg text-slate-700 leading-relaxed italic mb-4">"${v.isi}"</p>
+                    </div>
+                    <div class="border-t pt-4 flex justify-between items-center">
+                        <span class="font-bold text-slate-900">${v.ref}</span>
+                        <button onclick="copyToClipboard('${v.isi} - ${v.ref}')" class="text-slate-400 hover:text-blue-600 transition">
+                            <i class="far fa-copy"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Filtering
+        function filterVerses(cat) {
+            // Update UI buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-100', 'text-blue-700', 'active');
+                btn.classList.add('bg-slate-100', 'text-slate-600');
+            });
+            event.target.classList.add('bg-blue-100', 'text-blue-700', 'active');
+
+            if (cat === 'semua') {
+                displayVerses(verses);
+            } else {
+                const filtered = verses.filter(v => v.kategori === cat);
+                displayVerses(filtered);
+            }
+        }
+
+        // Search
+        function searchVerse() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const results = verses.filter(v => 
+                v.ref.toLowerCase().includes(query) || 
+                v.isi.toLowerCase().includes(query)
+            );
+            displayVerses(results);
+        }
+
+        // Control Panel Logic
+        function openAdmin() {
+            document.getElementById('adminModal').style.display = 'flex';
+        }
+
+        function closeAdmin() {
+            document.getElementById('adminModal').style.display = 'none';
+        }
+
+        document.getElementById('postForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newVerse = {
+                id: Date.now(),
+                kategori: document.getElementById('inputKategori').value,
+                ref: document.getElementById('inputReferansi').value,
+                isi: document.getElementById('inputIsi').value
+            };
+
+            // Simpan ke array global dan localStorage
+            verses.unshift(newVerse);
+            const userVerses = JSON.parse(localStorage.getItem('userVerses') || '[]');
+            userVerses.unshift(newVerse);
+            localStorage.setItem('userVerses', JSON.stringify(userVerses));
+
+            // Reset dan Feedback
+            displayVerses(verses);
+            e.target.reset();
+            closeAdmin();
+            showToast();
+        });
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.style.opacity = '1';
+            setTimeout(() => { toast.style.opacity = '0'; }, 3000);
+        }
+
+        function copyToClipboard(text) {
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            alert('Ayat berhasil disalin!');
+        }
+
+        function scrollToVerses() {
+            window.scrollTo({
+                top: document.querySelector('nav').offsetTop,
+                behavior: 'smooth'
+            });
+        }
+
+        // Tampilkan awal
+        window.onload = () => displayVerses(verses);
+    </script>
+</body>
+</html>
